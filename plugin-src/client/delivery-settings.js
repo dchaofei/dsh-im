@@ -140,6 +140,14 @@ const CHANNEL_DEFINITIONS = Object.freeze({
     kinds: [{ value: 'user', label: '私聊' }],
     fields: { user: [{ key: 'chatGuid', label: 'Chat GUID', placeholder: 'iMessage;+;chat123' }] },
   },
+  wpsXiezuo: {
+    label: 'WPS 协作',
+    kinds: [{ value: 'user', label: '私聊' }, { value: 'group', label: '群聊' }],
+    fields: {
+      user: [{ key: 'chatId', label: '会话 Chat ID', placeholder: '填写 WPS 单聊会话 ID' }],
+      group: [{ key: 'chatId', label: '群 Chat ID', placeholder: '填写 WPS 群会话 ID' }],
+    },
+  },
   // 邮箱渠道在 Host 侧（delivery-adapter 的 case 'email'）早于投递设置页面支持，
   // route 只有 address 一个字段，kind 固定为 user，这里补齐表单定义让投递目标可选。
   email: {

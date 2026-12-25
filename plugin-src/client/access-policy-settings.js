@@ -81,6 +81,12 @@ export const ACCESS_CHANNEL_DEFINITIONS = Object.freeze({
     directPlaceholder: 'iMessage;+;chat123',
     groupSupported: false,
   }),
+  wpsXiezuo: Object.freeze({
+    directUserLabel: 'WPS 用户 ID',
+    directPlaceholder: '填写 WPS 用户 ID',
+    groupUserLabel: '群成员用户 ID',
+    groupPlaceholder: '填写群成员用户 ID',
+  }),
 });
 
 const DEFAULT_COMMAND_ALLOWLIST = Object.freeze(['new', 'stop', 'help', 'status', 'compact', 'clear']);

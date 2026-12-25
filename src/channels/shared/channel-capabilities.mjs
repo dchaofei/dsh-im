@@ -23,6 +23,9 @@ export const CHANNEL_CAPABILITIES = Object.freeze({
   // advertised here until it is actually wired.
   feishu: Object.freeze({ buttons: false, fileSend: false }),
   dingtalk: Object.freeze({ buttons: false, fileSend: false }),
+  // WPS has native file/image messages; interactive buttons need a public
+  // card callback, so the shared button seam stays off in this release.
+  'wps-xiezuo': Object.freeze({ buttons: false, fileSend: true }),
   // whatsapp, matrix, email, office, qq, wecom, wecom-app, weixin, imessage:
   // no native message buttons and no document attachment path today.
 });

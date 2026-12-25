@@ -107,27 +107,51 @@ export class TokenBotController {
     return this.status();
   }
 
-  async bindCredentials({ token } = {}) {
-    if (this.#closed) throw new Error(`${this.#descriptor.label} controller is closed`);
-    const normalizedToken = cleanString(token);
+  /**
+   * Resolve a bind request into the identity and secret to persist. The default
+   * accepts the single-token payload; a PairCredential channel overrides this
+   * to validate appId + appSecret while keeping the same lifecycle below.
+   */
+  async resolveBindInput(payload = {}) {
+    const normalizedToken = cleanString(payload?.token);
     if (!normalizedToken) throw new TypeError(`${this.#descriptor.label} Bot Token is required`);
     const inspected = await this.#inspectToken(normalizedToken);
     const platformId = cleanString(inspected?.platformId);
     const name = cleanString(inspected?.name);
     if (!platformId || !name) throw new Error(`${this.#descriptor.label} returned an invalid bot identity`);
-    const identity = this.#deriveIdentity(platformId);
+    return {
+      credential: normalizedToken,
+      platformId,
+      name,
+      username: inspected?.username,
+    };
+  }
+
+  async bindCredentials(payload = {}) {
+    if (this.#closed) throw new Error(`${this.#descriptor.label} controller is closed`);
+    const {
+      credential, platformId, name, username, extras,
+    } = await this.resolveBindInput(payload);
+    const normalizedToken = cleanString(credential);
+    const resolvedPlatformId = cleanString(platformId);
+    const resolvedName = cleanString(name);
+    if (!normalizedToken || !resolvedPlatformId || !resolvedName) {
+      throw new Error(`${this.#descriptor.label} returned an invalid bot identity`);
+    }
+    const identity = this.#deriveIdentity(resolvedPlatformId);
     await this.#withBotTransition(identity.botId, async () => {
       if (this.#closed) throw new Error(`${this.#descriptor.label} controller is closed`);
-      const previousConfig = this.#configStore.getByPlatformId(platformId);
+      const previousConfig = this.#configStore.getByPlatformId(resolvedPlatformId);
       const previousToken = await atConnectionStage('credential.read', () => this.#credentials.resolve(identity.tokenRef), 'credential-store');
       const config = {
         botId: identity.botId,
-        platformId,
+        platformId: resolvedPlatformId,
         tokenRef: identity.tokenRef,
-        name,
-        username: cleanString(inspected.username),
+        name: resolvedName,
+        username: cleanString(username),
         createdAt: previousConfig?.createdAt ?? new Date().toISOString(),
         connectedAt: new Date().toISOString(),
+        ...(extras && typeof extras === 'object' && !Array.isArray(extras) ? extras : {}),
       };
       await atConnectionStage('credential.save', () => this.#credentials.set(identity.tokenRef, normalizedToken), 'credential-store');
       try {

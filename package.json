@@ -123,6 +123,7 @@
     "imapflow": "^2.0.5",
     "mailparser": "^3.9.43",
     "nodemailer": "^10.1.4",
+    "open-event-sdk": "1.0.2",
     "qrcode": "1.5.4",
     "undici": "7.30.1"
   },

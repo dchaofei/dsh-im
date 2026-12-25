@@ -26,6 +26,7 @@ const CHANNELS = new Set([
   'imessage',
   'email',
   'matrix',
+  'wps-xiezuo',
 ]);
 
 export function supportsDeliveryChannel(channel) {
@@ -133,6 +134,9 @@ function normalizeRoute(channel, kind, route) {
       }
       return normalized;
     }
+    case 'wps-xiezuo':
+      oneOf(kind, ['user', 'group']);
+      return routeWithStrings(route, ['chatId']);
     case 'imessage':
       oneOf(kind, ['user']);
       return routeWithStrings(route, ['chatGuid']);

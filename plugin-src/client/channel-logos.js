@@ -188,3 +188,29 @@ export function EmailLogoGlyph({ size } = {}) {
   },
   h('path', { fill: 'currentColor', d: 'M3.2 5.6h17.6c.66 0 1.2.54 1.2 1.2v10.4c0 .66-.54 1.2-1.2 1.2H3.2A1.2 1.2 0 0 1 2 17.2V6.8c0-.66.54-1.2 1.2-1.2Zm.9 1.7v.28L12 12.3l7.9-4.72V7.3H4.1Zm15.8 2.02-7.42 4.43a1 1 0 0 1-1.06 0L4.1 9.32v7.78h15.8V9.32Z' }));
 }
+
+export function WpsXiezuoLogoGlyph({ size } = {}) {
+  return h('svg', {
+    ...dimensions(size),
+    viewBox: '0 0 24 24',
+    focusable: 'false',
+    'aria-hidden': 'true',
+    'data-im-channel-logo': 'wps-xiezuo',
+  },
+  h('path', {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: '1.7',
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    d: 'M4.2 4.6h15.6c.94 0 1.7.76 1.7 1.7v8.4c0 .94-.76 1.7-1.7 1.7h-7.1l-4.2 3.1a.45.45 0 0 1-.71-.36V16.4H4.2a1.7 1.7 0 0 1-1.7-1.7V6.3c0-.94.76-1.7 1.7-1.7Z',
+  }),
+  h('path', {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: '1.8',
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    d: 'm7.2 8.7 1.75 4.8 2.1-3.5 2.1 3.5 1.75-4.8',
+  }));
+}

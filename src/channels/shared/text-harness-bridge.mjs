@@ -1461,7 +1461,9 @@ export class TextHarnessBridge {
             // reply twice, and every preview costs an edit.
             if (update.type === 'text' && stream.previewAnswer === false) return;
             const progress = update.type === 'text' ? update.text
-              : update.type === 'tool' ? t('正在使用{name}…', { name: update.name }) : update.text;
+              : update.type === 'tool' && typeof stream.toolProgress === 'function'
+                ? stream.toolProgress(update.name, update.arguments)
+                : update.type === 'tool' ? t('正在使用{name}…', { name: update.name }) : update.text;
             if (progress) {
               const format = update.type === 'text' ? 'markdown' : 'plain';
               await stream.update(semanticStream

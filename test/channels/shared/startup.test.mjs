@@ -19,10 +19,10 @@ const channels = await Promise.all([
   ['telegram', 'TelegramConfigStore'], ['discord', 'DiscordConfigStore'],
   ['whatsapp', 'WhatsappConfigStore'],
   ['matrix', 'MatrixConfigStore', 'matrix-config-store'],
-  ['email', 'EmailConfigStore'], ['office', 'OfficeConfigStore'],
+  ['email', 'EmailConfigStore'], ['wps-xiezuo', 'WpsXiezuoConfigStore'], ['office', 'OfficeConfigStore'],
 ].map(async ([id, storeName, storeFile = 'config-store']) => ({
   id,
-  key: id === 'wecom-app' ? 'wecomApp' : id,
+  key: id === 'wecom-app' ? 'wecomApp' : id === 'wps-xiezuo' ? 'wpsXiezuo' : id,
   apply: (await import(`../../../plugin-src/host/channels/${id}/index.mjs`)).apply,
   Store: (await import(`../../../src/channels/${id}/${storeFile}.mjs`))[storeName],
   api: await import(`../../../plugin-src/client/channels/${id}/api.js`),

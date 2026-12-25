@@ -1,5 +1,6 @@
 import { getGroupHistoryStore } from '../../group-history-runtime.mjs';
 import { getImageInputSettingsStore } from '../../../../src/channels/shared/image-input-settings-store.mjs';
+import { DEFAULT_CONTEXT_ENHANCEMENT_CONFIG } from '../../../../src/channels/shared/context-enhancement.mjs';
 import { unlink } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -43,6 +44,29 @@ export function pluginPaths(config, channel) {
     bots: resolve(config.botsDir ?? join(root, 'bots')),
     workspaces: resolve(config.workspacesPath ?? join(root, 'workspaces.json')),
   };
+}
+
+/**
+ * Seed a channel's starter context-enhancement settings for a bot that has
+ * none yet. A saved setting (including both scopes disabled, or edited
+ * guidance) always wins and is never overwritten on later reconnects.
+ */
+export async function seedInitialContextEnhancement({
+  workspaces, botId, config, logger,
+} = {}) {
+  if (!workspaces || typeof workspaces.has !== 'function' || typeof workspaces.contextEnhancementFor !== 'function'
+    || typeof workspaces.setContextEnhancement !== 'function') return false;
+  if (!botId || !config || !workspaces.has(botId)) return false;
+  if (workspaces.contextEnhancementFor(botId) !== DEFAULT_CONTEXT_ENHANCEMENT_CONFIG) return false;
+  try {
+    await workspaces.setContextEnhancement(botId, config, {
+      incarnation: typeof workspaces.incarnationFor === 'function' ? workspaces.incarnationFor(botId) : undefined,
+    });
+    return true;
+  } catch (error) {
+    logger?.warn?.('[dsh-im] unable to seed initial context enhancement:', error?.message ?? error);
+    return false;
+  }
 }
 
 export async function createTokenProductionController(ctx, config, internals, definitions) {
@@ -195,6 +219,10 @@ export async function createTokenProductionController(ctx, config, internals, de
     createRuntime: async ({ botId, config: botConfig, token, credential, createTransport }) => {
       const state = await stateFor(botId);
       await ensureWorkspace(botId, botConfig);
+      if (typeof definitions.initialContextEnhancement === 'function') {
+        const initialEnhancement = definitions.initialContextEnhancement(botConfig);
+        await seedInitialContextEnhancement({ workspaces, botId, config: initialEnhancement, logger });
+      }
       const workspaceScope = createBotWorkspaceScope(harness, {
         dsBot: config.deliveryService?.dsBot,
         botId, workspaces, state, agentPresetCatalog,

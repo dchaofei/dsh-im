@@ -12,6 +12,7 @@ export const SESSION_CHANNEL_LABELS = Object.freeze(Object.fromEntries(Object.en
   whatsapp: ['WhatsApp', 'WhatsApp'],
   imessage: ['iMessage', 'iMessage'],
   matrix: ['Matrix', 'Matrix'],
+  'wps-xiezuo': ['WPS 协作', 'WPS 协作'],
   office: ['AI Office', 'AI Office'],
 }).map(([channel, labels]) => [channel, Object.freeze(labels)])));
 

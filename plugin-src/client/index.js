@@ -16,6 +16,7 @@ import {
   IMessageLogoGlyph,
   EmailLogoGlyph,
   MatrixLogoGlyph,
+  WpsXiezuoLogoGlyph,
 } from './channel-logos.js';
 import { DINGTALK_RPC_CHANNEL } from './channels/dingtalk/api.js';
 import { DingtalkSettingsTab } from './channels/dingtalk/index.js';
@@ -58,6 +59,9 @@ import { installEmailStyles } from './channels/email/styles.js';
 import { MATRIX_RPC_CHANNEL } from './channels/matrix/api.js';
 import { MatrixSettingsTab } from './channels/matrix/index.js';
 import { installMatrixStyles } from './channels/matrix/styles.js';
+import { WPS_XIEZUO_RPC_CHANNEL } from './channels/wps-xiezuo/api.js';
+import { WpsXiezuoSettingsTab } from './channels/wps-xiezuo/index.js';
+import { installWpsXiezuoStyles } from './channels/wps-xiezuo/styles.js';
 import { en, h, IM_LOCALE_NAMESPACE, installImRussianLocale, setImTranslator, zh } from './i18n.js';
 import {
   HOST_LANGUAGE_RPC_CHANNEL,
@@ -124,6 +128,7 @@ const CHANNELS = Object.freeze([
   { id: 'imessage', label: 'iMessage', note: '（实验功能）' },
   { id: 'email', label: '邮箱', note: '（实验功能）' },
   { id: 'matrix', label: 'Matrix', note: '（实验功能）' },
+  { id: 'wpsXiezuo', label: 'WPS 协作', note: '（实验功能）' },
   { id: 'office', label: 'AI Office', note: '（实验功能）' },
 ].filter((channel) => !disabledChannels.has(channel.id)));
 
@@ -189,6 +194,11 @@ function MatrixLogo() {
     h(MatrixLogoGlyph));
 }
 
+function WpsXiezuoLogo() {
+  return h('span', { className: 'dim-logo dim-logoWpsXiezuo', 'aria-hidden': 'true' },
+    h(WpsXiezuoLogoGlyph));
+}
+
 function OfficeLogo() {
   return h('span', { className: 'dim-logo dim-logoOffice', 'aria-hidden': 'true' },
     h(OfficeLogoGlyph));
@@ -208,6 +218,7 @@ function ChannelLogo({ channel }) {
   if (channel === 'imessage') return h(IMessageLogo);
   if (channel === 'email') return h(EmailLogo);
   if (channel === 'matrix') return h(MatrixLogo);
+  if (channel === 'wpsXiezuo') return h(WpsXiezuoLogo);
   return h(OfficeLogo);
 }
 
@@ -234,6 +245,7 @@ export function IMSettingsTab({
   imessageRpcCall,
   emailRpcCall,
   matrixRpcCall,
+  wpsXiezuoRpcCall,
   qqRpcCall,
   slackRpcCall,
   telegramRpcCall,
@@ -312,6 +324,7 @@ export function IMSettingsTab({
     imessageRpcCall,
     emailRpcCall,
     matrixRpcCall,
+    wpsXiezuoRpcCall,
   }, {
     location: browserLocation,
     onRecovery: reportLoopbackRecovery,
@@ -326,6 +339,7 @@ export function IMSettingsTab({
     imessageRpcCall,
     emailRpcCall,
     matrixRpcCall,
+    wpsXiezuoRpcCall,
     officeRpcCall,
     qqRpcCall,
     reportLoopbackRecovery,
@@ -491,6 +505,8 @@ export function IMSettingsTab({
                             ? h(EmailSettingsTab, { rpcCall: rpcCalls.emailRpcCall })
                           : active.id === 'matrix'
                             ? h(MatrixSettingsTab, { rpcCall: rpcCalls.matrixRpcCall })
+                          : active.id === 'wpsXiezuo'
+                            ? h(WpsXiezuoSettingsTab, { rpcCall: rpcCalls.wpsXiezuoRpcCall })
                           : h(OfficeSettingsTab, { rpcCall: rpcCalls.officeRpcCall }))),
     ),
   ));
@@ -552,6 +568,7 @@ export function apply(ctx) {
       installIMessageStyles(),
       installEmailStyles(),
       installMatrixStyles(),
+      installWpsXiezuoStyles(),
       installOfficeStyles(),
       installImStyles(),
     ];
@@ -595,6 +612,8 @@ export function apply(ctx) {
     managementRpc(ctx.connection, EMAIL_RPC_CHANNEL, endpoint, payload, signal);
   const matrixRpcCall = (endpoint, payload, signal) =>
     managementRpc(ctx.connection, MATRIX_RPC_CHANNEL, endpoint, payload, signal);
+  const wpsXiezuoRpcCall = (endpoint, payload, signal) =>
+    managementRpc(ctx.connection, WPS_XIEZUO_RPC_CHANNEL, endpoint, payload, signal);
   const slackRpcCall = (endpoint, payload, signal) =>
     managementRpc(ctx.connection, SLACK_RPC_CHANNEL, endpoint, payload, signal);
   const officeRpcCall = (endpoint, payload, signal) =>
@@ -633,6 +652,7 @@ export function apply(ctx) {
     officeRpcCall,
     emailRpcCall,
     matrixRpcCall,
+    wpsXiezuoRpcCall,
     updateRpcCall,
     deliveryRpcCall,
     globalSettingsRpcCall,

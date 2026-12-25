@@ -13,6 +13,7 @@ const CHANNELS = new Set([
   'whatsapp',
   'imessage',
   'matrix',
+  'wps-xiezuo',
 ]);
 
 function isRecord(value) {
@@ -48,6 +49,14 @@ function feishuSuggestion(key) {
     return { kind: 'user', route: { openId } };
   }
   return simpleSuggestion(key, [['group', 'group', 'chatId']]);
+}
+
+function wpsXiezuoSuggestion(key) {
+  const direct = afterPrefix(key, 'p2p');
+  if (direct) return { kind: 'user', route: { chatId: direct } };
+  const group = afterPrefix(key, 'group');
+  if (group) return { kind: 'group', route: { chatId: group } };
+  return null;
 }
 
 function slackSuggestion(key) {
@@ -141,6 +150,8 @@ export function deliverySuggestionFromConversationKey(channel, key) {
     }
     case 'matrix':
       return matrixSuggestion(key.replace(/^(direct|group):/, ''));
+    case 'wps-xiezuo':
+      return wpsXiezuoSuggestion(key);
     default:
       return null;
   }
@@ -164,6 +175,7 @@ export function privateDeliverySuggestionFromConversationKey(channel, key) {
     whatsapp: 'direct',
     imessage: 'direct',
     matrix: 'dm',
+    'wps-xiezuo': 'p2p',
   }[channel];
   if (!privatePrefix || prefix !== privatePrefix) return null;
   return deliverySuggestionFromConversationKey(channel, key);

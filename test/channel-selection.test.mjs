@@ -18,7 +18,7 @@ test('no selection keeps every channel', () => {
   }
 });
 
-test('one channel disables the other thirteen', () => {
+test('one channel disables the other fourteen', () => {
   const selection = parseChannelSelection('feishu');
   assert.deepEqual(selection.selected, ['feishu']);
   assert.equal(selection.disabled.length, CHANNEL_KEYS.length - 1);
@@ -92,5 +92,5 @@ test('the stub plugin only intercepts dropped channel entries', async () => {
 
 test('the build log names what went in', () => {
   assert.equal(describeSelection(parseChannelSelection(undefined)), `channels: all ${CHANNEL_KEYS.length}`);
-  assert.match(describeSelection(parseChannelSelection('feishu')), /^channels: feishu \(stubbed: 13\)$/u);
+  assert.match(describeSelection(parseChannelSelection('feishu')), /^channels: feishu \(stubbed: 14\)$/u);
 });

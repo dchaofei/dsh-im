@@ -61,6 +61,7 @@ function connectionTestNotice(value) {
 export function createTokenChannelSettings(definition) {
   const {
     channel,
+    settingsChannel = channel.toLowerCase(),
     endpoints,
     api,
     LogoGlyph,
@@ -93,7 +94,7 @@ export function createTokenChannelSettings(definition) {
       h('div', { className: 'ddt-cardBody dim-botCardBody' },
         h(CollapsibleAccountSection, {
           settings: h(BotSettingsButton, {
-            channel: channel.toLowerCase(),
+            channel: settingsChannel,
             botId: account.botId,
             botName: account.bot.name,
             connected: account.connected,
